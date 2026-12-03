@@ -14,6 +14,9 @@ import { cn } from "@/lib/utils";
 import { LoginForm } from "./login-form";
 import { AdminHeader } from "./admin-header";
 import { EventsView } from "./events-view";
+import { removeRegistration } from "./actions";
+import { refreshPendingStatuses } from "@/lib/payment-status-check";
+import { ConfirmButton } from "./confirm-button";
 import { CommentsView } from "./comments-view";
 export const metadata: Metadata = {
   title: "Admin",
@@ -33,6 +36,12 @@ const statusStyle: Record<PaymentStatus, string> = {
   abandoned: "bg-mist text-ink/75",
   failed: "bg-rust/15 text-rust",
 };
+const statusHelp: [PaymentStatus, string][] = [
+  ["paid", "Payment confirmed by Paystack."],
+  ["pending", "Checkout started recently or still in progress. Older ones are rechecked with Paystack each time you open this page."],
+  ["abandoned", "Checkout opened or started but never paid."],
+  ["failed", "The card was declined or the amount didn't match."],
+];
 const dateFormat = new Intl.DateTimeFormat("en-US", {
   day: "2-digit",
   month: "short",
@@ -70,6 +79,10 @@ async function Dashboard({ searchParams }: { searchParams: Params }) {
       : undefined,
     q: params.q?.slice(0, 100) || undefined,
   };
+  // Ask Paystack about checkouts left pending, so abandoned ones show as such.
+  await refreshPendingStatuses().catch((error) =>
+    console.error("Payment status refresh failed:", error),
+  );
   const [rows, stats] = await Promise.all([
     listRegistrations(filters),
     registrationStats(),
@@ -155,8 +168,23 @@ async function Dashboard({ searchParams }: { searchParams: Params }) {
       <p className="mt-6 font-sans text-sm text-ink/70" role="status">
         {rows.length} registration{rows.length === 1 ? "" : "s"}
       </p>
+      <dl className="mt-3 grid gap-x-6 gap-y-1.5 font-sans text-[0.8125rem] text-ink/70 sm:grid-cols-2">
+        {statusHelp.map(([status, text]) => (
+          <div key={status} className="flex items-baseline gap-2">
+            <dt
+              className={cn(
+                "shrink-0 px-1.5 text-[0.6875rem] font-semibold capitalize",
+                statusStyle[status],
+              )}
+            >
+              {status}
+            </dt>
+            <dd>{text}</dd>
+          </div>
+        ))}
+      </dl>
       <div className="mt-3 overflow-x-auto pb-16">
-        <table className="w-full min-w-[56rem] border-collapse text-left font-sans text-sm">
+        <table className="w-full min-w-[62rem] border-collapse text-left font-sans text-sm">
           <thead>
             <tr className="border-b border-ink/20 text-[0.75rem] uppercase tracking-[0.08em] text-ink/60">
               {[
@@ -168,9 +196,10 @@ async function Dashboard({ searchParams }: { searchParams: Params }) {
                 "Amount",
                 "Status",
                 "Reference",
+                "",
               ].map((heading) => (
                 <th key={heading} scope="col" className="py-3 pr-4 font-medium">
-                  {heading}
+                  {heading || <span className="sr-only">Actions</span>}
                 </th>
               ))}
             </tr>
@@ -219,6 +248,18 @@ async function Dashboard({ searchParams }: { searchParams: Params }) {
                 </td>
                 <td className="py-3 pr-4 font-mono text-[0.75rem] text-ink/70">
                   {row.reference}
+                </td>
+                <td className="py-3">
+                  <form action={removeRegistration}>
+                    <input type="hidden" name="reference" value={row.reference} />
+                    <ConfirmButton
+                      message={`Delete ${row.name}'s ${row.programName} registration (${row.status}) permanently? This removes it from this dashboard and the CSV export. It can't be undone, and Paystack keeps its own record.`}
+                      aria-label={`Delete ${row.name}'s registration ${row.reference}`}
+                      className={buttonStyles("outline", "min-h-9 px-3 text-[0.75rem] text-rust")}
+                    >
+                      Delete
+                    </ConfirmButton>
+                  </form>
                 </td>
               </tr>
             ))}

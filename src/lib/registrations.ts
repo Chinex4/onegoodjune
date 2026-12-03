@@ -30,6 +30,8 @@ export type Registration = {
     messageId?: string;
   };
   paidAt?: Date;
+  // Last time the admin dashboard asked Paystack about a pending checkout.
+  paystackCheckedAt?: Date;
   paystack?: {
     accessCode?: string;
     transactionId?: number;
@@ -48,7 +50,7 @@ export type Payment = {
   plan?: string;
   paidAt?: Date;
   receivedAt: Date;
-  source: "callback" | "webhook";
+  source: "callback" | "webhook" | "check";
 };
 const registrations = async () =>
   (await getDb()).collection<Registration>("registrations");
@@ -163,8 +165,61 @@ export async function applyTransaction(
     { returnDocument: "after" },
   );
 }
+// Pending registrations old enough to ask Paystack about, not asked recently.
+export async function stalePendingRegistrations(
+  now: Date,
+  olderThanMs: number,
+  limit: number,
+) {
+  const cutoff = new Date(now.getTime() - olderThanMs);
+  return (await registrations())
+    .find(
+      {
+        status: "pending",
+        createdAt: { $lte: cutoff },
+        $or: [
+          { paystackCheckedAt: { $exists: false } },
+          { paystackCheckedAt: { $lte: cutoff } },
+        ],
+      },
+      { projection: { _id: 0, reference: 1, createdAt: 1 } },
+    )
+    .sort({ createdAt: -1 })
+    .limit(limit)
+    .toArray();
+}
+export async function markChecked(
+  reference: string,
+  now: Date,
+  status?: PaymentStatus,
+) {
+  await (
+    await registrations()
+  ).updateOne(
+    { reference, status: "pending" },
+    {
+      $set: {
+        paystackCheckedAt: now,
+        ...(status && { status, updatedAt: now }),
+      },
+    },
+  );
+}
 export async function findRegistration(reference: string) {
   return (await registrations()).findOne({ reference });
+}
+// Removes a registration (for example a test payment) and its payment records
+// from this database. Paystack keeps its own copy of the transaction.
+export async function deleteRegistration(reference: string) {
+  if (!/^OGJ-[A-Z0-9-]{6,80}$/.test(reference)) return false;
+  const { deletedCount } = await (await registrations()).deleteOne({ reference });
+  if (deletedCount)
+    await (
+      await payments()
+    ).deleteMany({
+      $or: [{ reference }, { registrationReference: reference }],
+    });
+  return deletedCount === 1;
 }
 export async function listRegistrations(filters: {
   program?: string;

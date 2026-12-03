@@ -158,6 +158,53 @@ test("an underpaid transaction is recorded as failed, not paid", async () => {
   );
   assert.equal(saved?.status, "failed");
 });
+test("deleting a test registration removes it and its payment records only", async () => {
+  const { createRegistration, applyTransaction, deleteRegistration, findRegistration } =
+    await import("../src/lib/registrations");
+  const { getDb } = await import("../src/lib/mongodb");
+  const program = getProgram("sog-riser")!;
+  const doomed = await createRegistration(registrationSchema.parse(input), program);
+  const kept = await createRegistration(registrationSchema.parse(input), program);
+  await applyTransaction(tx(doomed.reference), "webhook");
+  await applyTransaction(tx(kept.reference), "webhook");
+  assert.equal(await deleteRegistration(doomed.reference), true);
+  assert.equal(await findRegistration(doomed.reference), null);
+  assert.ok(await findRegistration(kept.reference));
+  const payments = (await getDb()).collection("payments");
+  assert.equal(await payments.countDocuments({ reference: doomed.reference }), 0);
+  assert.equal(await payments.countDocuments({ reference: kept.reference }), 1);
+  assert.equal(await deleteRegistration(doomed.reference), false);
+  assert.equal(await deleteRegistration("not a reference"), false);
+});
+test("stale pending checkouts are rechecked with Paystack and marked abandoned", async () => {
+  const { createRegistration, findRegistration } = await import("../src/lib/registrations");
+  const { refreshPendingStatuses, CHECK_AFTER_MS } = await import("../src/lib/payment-status-check");
+  const { PaystackError } = await import("../src/lib/paystack");
+  const program = getProgram("sog-riser")!;
+  const make = () => createRegistration(registrationSchema.parse(input), program);
+  const [closed, neverOpened, ongoing] = [await make(), await make(), await make()];
+  const asked: string[] = [];
+  const verify = async (reference: string) => {
+    asked.push(reference);
+    if (reference === neverOpened.reference)
+      throw new PaystackError("Transaction reference not found");
+    return tx(reference, { status: reference === closed.reference ? "abandoned" : "ongoing" });
+  };
+  // Too recent: Paystack isn't asked yet.
+  await refreshPendingStatuses({ now: new Date(), verify });
+  assert.equal(asked.length, 0);
+  const later = new Date(Date.now() + CHECK_AFTER_MS + 1000);
+  await refreshPendingStatuses({ now: later, verify });
+  assert.equal((await findRegistration(closed.reference))?.status, "abandoned");
+  assert.equal((await findRegistration(neverOpened.reference))?.status, "abandoned");
+  const stillOpen = await findRegistration(ongoing.reference);
+  assert.equal(stillOpen?.status, "pending");
+  assert.equal(stillOpen?.paystackCheckedAt?.getTime(), later.getTime());
+  // Checked moments ago, so the next dashboard visit doesn't ask again.
+  const count = asked.length;
+  await refreshPendingStatuses({ now: new Date(later.getTime() + 60_000), verify });
+  assert.equal(asked.length, count);
+});
 test("admin sessions expire and reject tampering", async () => {
   const { createSessionToken, isValidSessionToken, passwordMatches } =
     await import("../src/lib/admin-auth");

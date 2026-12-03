@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { deleteComment, setCommentHidden } from "@/lib/engagement";
+import { deleteRegistration } from "@/lib/registrations";
 import { ADMIN_PATH } from "@/lib/admin-path";
 import {
   isAdmin,
@@ -36,5 +37,10 @@ export async function moderateComment(formData: FormData) {
   if (action === "hide") await setCommentHidden(id, true);
   else if (action === "show") await setCommentHidden(id, false);
   else if (action === "delete") await deleteComment(id);
+  revalidatePath(ADMIN_PATH);
+}
+export async function removeRegistration(formData: FormData) {
+  if (!(await isAdmin())) redirect(ADMIN_PATH);
+  await deleteRegistration(String(formData.get("reference") || ""));
   revalidatePath(ADMIN_PATH);
 }
