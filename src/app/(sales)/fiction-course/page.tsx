@@ -94,7 +94,7 @@ export default function Fiction() {
                 <span className="font-serif text-xl leading-snug">{module}</span>
               </li>
             ))}
-            <li className="mt-4 flex items-baseline gap-5 bg-sunshine/25 px-5 py-5 sm:col-span-2 sm:px-6">
+            <li className="mt-4 flex items-baseline gap-5 bg-lime px-5 py-5 sm:col-span-2 sm:px-6">
               <span className={cn(label, "w-6 shrink-0 text-ink")}>★</span>
               <span className="font-serif text-xl leading-snug">
                 <strong className="font-semibold">{course.tryout.title}:</strong>{" "}
@@ -105,7 +105,7 @@ export default function Fiction() {
         </section>
       </Container>
 
-      <section className="bg-sunshine/25 py-10 md:py-14">
+      <section className="bg-rust py-10 text-white md:py-14">
         <Container className="grid gap-10 lg:grid-cols-12 lg:gap-10">
           <h2 className={cn(heading, "lg:col-span-4")}>
             What You’ll Walk Away With
@@ -113,8 +113,8 @@ export default function Fiction() {
           <div className="space-y-8 lg:col-span-7 lg:col-start-6">
             {course.results.map((result, i) => (
               <Reveal key={result} delay={i * 0.08}>
-                <p className="flex gap-6 border-t border-ink/25 pt-8 font-serif text-[1.625rem] leading-[1.35] md:text-[2rem]">
-                  <span className={cn(label, "mt-3 shrink-0")}>
+                <p className="flex gap-6 border-t border-white/30 pt-8 font-serif text-[1.625rem] leading-[1.35] md:text-[2rem]">
+                  <span className={cn(label, "mt-3 shrink-0 text-white/75")}>
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   {result}
