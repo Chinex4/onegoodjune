@@ -55,9 +55,9 @@ export const programs: Program[] = [
     id: "fiction-waitlist",
     group: "fiction-writing",
     name: "Write Fiction Like Great Movies — Waitlist",
-    amount: 27_500_00,
-    price: "₦27,500",
-    period: "one-time waitlist price",
+    amount: 20_500_00,
+    price: "₦20,500",
+    period: "one-time pre-launch price",
     returnPath: "/fiction-course",
   },
   {

@@ -51,7 +51,7 @@ test("prices match the sales copy and are charged in kobo", () => {
       ["sog-riser", 12500],
       ["sog-builder", 75000],
       ["sog-visionary", 55000],
-      ["fiction-waitlist", 27500],
+      ["fiction-waitlist", 20500],
       ["author-consultation", 101250],
       ["spotlight-basic", 25000],
       ["spotlight-standard", 35000],

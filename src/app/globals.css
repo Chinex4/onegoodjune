@@ -101,6 +101,16 @@
   --focus-ring: var(--color-lime);
 }
 
+/* Fills the active testimonial's progress segment while it plays. */
+@keyframes testimonial-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 @keyframes shimmer {
   to {
     transform: translateX(100%);

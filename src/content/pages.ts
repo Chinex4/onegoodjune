@@ -1,5 +1,6 @@
 import source from "./source-copy.json";
-import revisions from "./client-email-revisions.json";
+// Team members who have left; removed from the About page (December 7, 2026).
+export const formerTeam = ["Seun Mary-Ann Olabiyi"];
 // Client name corrections applied on top of the supplied copy.
 export const nameCorrections: Record<string, string> = {
   "Seun Mary-Ann Biyi": "Seun Mary-Ann Olabiyi",
@@ -15,10 +16,12 @@ export const about = {
     const start = source.indexOf("Esther Uzoamaka Okoloeze") + i * 3;
     return {
       name: nameCorrections[source[start]] ?? source[start],
+      // Position in the supplied copy, which also picks the portrait.
+      photo: i,
       role: source[start + 1],
       description: source[start + 2],
     };
-  }),
+  }).filter((person) => !formerTeam.includes(person.name)),
 };
 export const submissionLines = between(
   "SUBMISSION PAGE",
@@ -61,19 +64,4 @@ export function getSections(
 export const policySections = getSections(policyLines, (s) =>
   /^\d+\. /.test(s),
 );
-export const course = {
-  title: revisions[45],
-  description: revisions[46],
-  introduction: revisions.slice(48, 51),
-  modules: revisions.slice(52, 69),
-  results: revisions.slice(71, 75),
-  outcomes: revisions.slice(76, 80),
-  delivery: revisions[81],
-  duration: revisions[83],
-  audience: revisions[89],
-  instructor: revisions[91],
-  deadline: revisions[93],
-  perks: revisions.slice(95, 98),
-  access: revisions[99],
-  launchDate: revisions[101],
-};
+export { course } from "./fiction-course";

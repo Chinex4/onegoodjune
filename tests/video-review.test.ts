@@ -21,13 +21,15 @@ test("hero dates use abbreviated American dates without inventing missing dates"
   assert.equal(heroDate("invalid"), "Date to be confirmed");
 });
 test("supplied review copy replaces the old fiction offer and submission instruction", () => {
-  assert.equal(course.modules.length, 17);
-  assert.equal(course.introduction.length, 3);
+  assert.equal(course.modules.length, 18);
+  assert.equal(course.introduction.length, 4);
   assert.equal(course.outcomes.length, 4);
   assert.equal(course.launchDate, "February 5, 2027.");
   assert(submissionLines.some((x) => x.includes("Submissions – Your Name")));
   assert(!submissionLines.some((x) => x.includes("Creative Ambassador Award")));
-  assert(about.team.some((x) => x.name === "Seun Mary-Ann Olabiyi"));
+  // Seun left the team on December 7, 2026.
+  assert(!about.team.some((x) => x.name.startsWith("Seun")));
+  assert.deepEqual(about.team.map((x) => x.photo), [0, 1, 3]);
   assert(about.team.some((x) => x.name === "Chinenye Akunna"));
   assert(!about.team.some((x) => x.name.includes("Anaele")));
 });
@@ -160,4 +162,23 @@ test("Builder choices are named clearly and stay together before Visionary", asy
     if (price === undefined) delete process.env.SOG_BUILDER_QUARTERLY_AMOUNT_NAIRA; else process.env.SOG_BUILDER_QUARTERLY_AMOUNT_NAIRA = price;
     if (plan === undefined) delete process.env.PAYSTACK_PLAN_SOG_BUILDER_QUARTERLY; else process.env.PAYSTACK_PLAN_SOG_BUILDER_QUARTERLY = plan;
   }
+});
+test("fiction course: December rewrite prices, testimonials and emphasis markers", async () => {
+  const { course } = await import("../src/content/fiction-course");
+  const { getProgram } = await import("../src/lib/programs");
+  assert.equal(getProgram("fiction-waitlist")?.price, course.prices[0].naira);
+  assert.equal(getProgram("fiction-waitlist")?.amount, 20_500_00);
+  assert.deepEqual(
+    course.prices.map((p) => [p.naira, p.usd]),
+    [["₦20,500", "$15"], ["₦55,000", "$40"]],
+  );
+  // The advertised saving matches the two prices.
+  assert.match(course.savings, /₦34,500/);
+  assert.equal(55_000 - 20_500, 34_500);
+  assert.equal(course.testimonials.length, 9);
+  assert.equal(new Set(course.testimonials.map((t) => t.name)).size, 9);
+  for (const t of course.testimonials)
+    for (const p of t.paragraphs)
+      assert.equal((p.match(/\*\*/g) ?? []).length % 2, 0, `${t.name}: unbalanced **`);
+  assert(!JSON.stringify(course).match(/27,500|61,875|150,000/));
 });

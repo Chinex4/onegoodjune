@@ -13,6 +13,7 @@ import {
   subheading,
 } from "@/components/site/primitives";
 import { Countdown } from "@/components/site/countdown";
+import { TestimonialCarousel } from "@/components/site/testimonial-carousel";
 import { EnrollButton, EnrollDialog } from "@/components/site/enroll";
 import { getProgram } from "@/lib/programs";
 import { Reveal } from "@/components/site/reveal";
@@ -25,23 +26,15 @@ export const metadata = pageMetadata(
   "/fiction-course",
 );
 export default function Fiction() {
-  const details = [
-    { title: "Delivery Mode", text: course.delivery },
-    { title: "Duration", text: course.duration },
-    { title: "Who Is It For?", text: course.audience },
-    { title: "When Is It Launching?", text: course.launchDate },
-  ];
   const waitlist = getProgram("fiction-waitlist")!;
   return (
     <main id="main-content" className="bg-white">
       <section id="course-hero" className="ground-dark">
         <Container>
           <div className="pb-16 pt-14 md:pb-24 md:pt-20">
-            <Eyebrow className="text-sunshine">
-              A specialized fiction writing course
-            </Eyebrow>
+            <Eyebrow className="text-sunshine">{course.eyebrow}</Eyebrow>
             <h1 className="mt-7 max-w-5xl font-heading text-[2.5rem] leading-[1.04] tracking-[-0.03em] sm:text-[3.5rem] lg:text-[4.5rem]">
-              Write Fiction Like Great Movies
+              {course.title}
             </h1>
             <div className="mt-10 grid gap-12 lg:grid-cols-12 lg:items-end lg:gap-10">
               <div className="lg:col-span-5">
@@ -52,6 +45,9 @@ export default function Fiction() {
                   <EnrollButton program="fiction-waitlist" variant="sunshine">
                     Join the Waitlist
                   </EnrollButton>
+                  <p className="mt-4 font-sans text-[0.8125rem] text-white/70">
+                    {course.priceNote}
+                  </p>
                 </div>
               </div>
               <Countdown className="lg:col-span-6 lg:col-start-7" />
@@ -70,6 +66,9 @@ export default function Fiction() {
               </p>
             ))}
           </div>
+          <p className="mt-8 max-w-3xl border-l-4 border-sunshine pl-5 font-heading text-[1.375rem] leading-tight tracking-[-0.015em] md:text-[1.625rem]">
+            {course.nextStep}
+          </p>
         </section>
       </Container>
       <Container>
@@ -79,37 +78,29 @@ export default function Fiction() {
               <Eyebrow className="text-rust">The craft, in depth</Eyebrow>
               <h2 className={cn(heading, "mt-6")}>Course Modules</h2>
               <p className={cn(label, "mt-6 text-ink/60")}>
-                16 modules + a final assignment
+                {course.modulesNote}
               </p>
             </div>
           </Reveal>
           <ol className="grid gap-x-8 sm:grid-cols-2 lg:col-span-8">
-            {course.modules.map((module, i) => {
-              const project = i === course.modules.length - 1;
-              return (
-                <li
-                  key={module}
-                  className={cn(
-                    "flex items-baseline gap-5 border-b border-ink/15 py-5",
-                    project &&
-                      "mt-4 border-0 bg-sunshine/25 px-5 sm:col-span-2 sm:px-6",
-                  )}
-                >
-                  <span
-                    className={cn(
-                      label,
-                      "w-6 shrink-0",
-                      project ? "text-ink" : "text-rust",
-                    )}
-                  >
-                    {project ? "★" : String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className="font-serif text-xl leading-snug">
-                    {module}
-                  </span>
-                </li>
-              );
-            })}
+            {course.modules.map((module, i) => (
+              <li
+                key={module}
+                className="flex items-baseline gap-5 border-b border-ink/15 py-5"
+              >
+                <span className={cn(label, "w-6 shrink-0 text-rust")}>
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="font-serif text-xl leading-snug">{module}</span>
+              </li>
+            ))}
+            <li className="mt-4 flex items-baseline gap-5 bg-sunshine/25 px-5 py-5 sm:col-span-2 sm:px-6">
+              <span className={cn(label, "w-6 shrink-0 text-ink")}>★</span>
+              <span className="font-serif text-xl leading-snug">
+                <strong className="font-semibold">{course.tryout.title}:</strong>{" "}
+                {course.tryout.text}
+              </span>
+            </li>
           </ol>
         </section>
       </Container>
@@ -147,19 +138,42 @@ export default function Fiction() {
           </ul>
         </section>
       </Container>
+      <section className="border-y border-ink/10 bg-white py-14 md:py-24">
+        <Container className="grid gap-10 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-4">
+            <Eyebrow className="text-rust">In their words</Eyebrow>
+            <h2 className={cn(heading, "mt-6")}>{course.testimonialsTitle}</h2>
+            <p className={cn(prose, "mt-6 text-ink/75")}>
+              {course.testimonialsNote}
+            </p>
+          </div>
+          <div className="min-w-0 lg:col-span-8">
+            <TestimonialCarousel items={course.testimonials} />
+          </div>
+        </Container>
+      </section>
+
       <Container>
-        <section className="grid gap-px bg-ink/15 py-px md:grid-cols-2 lg:grid-cols-4">
-          {details.map((item) => (
-            <div
-              key={item.title}
-              className="bg-white py-10 md:px-8 md:py-14 lg:first:pl-0"
-            >
-              <h2 className={cn(label, "text-rust")}>{item.title}</h2>
-              <p className="mt-4 font-serif text-xl leading-snug">
-                {item.text}
-              </p>
-            </div>
-          ))}
+        <section className="py-10 md:py-14">
+          <h2 className={heading}>Course Details</h2>
+          <dl className="mt-8 grid gap-px bg-ink/15 md:grid-cols-2 lg:grid-cols-3">
+            {course.details.map((item, i) => (
+              <div
+                key={item.title}
+                className={cn("bg-white py-8 md:p-8", i === 0 && "lg:col-span-2")}
+              >
+                <dt className={cn(label, "text-rust")}>{item.title}</dt>
+                <dd className="mt-4 font-serif text-xl leading-snug">
+                  {item.text}
+                  {"note" in item && item.note && (
+                    <span className="mt-3 block font-sans text-sm text-ink/70">
+                      {item.note}
+                    </span>
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </section>
       </Container>
 
@@ -168,20 +182,39 @@ export default function Fiction() {
           <div className="lg:col-span-6">
             <Eyebrow className="text-rust">Your Investment</Eyebrow>
             <div className="mt-8 bg-white p-7 ring-1 ring-ink/10 sm:p-10">
-              <h2 className={cn(label, "text-ink/70")}>Waitlist Price</h2>
-              <p className="mt-4 font-heading text-[3rem] leading-none tracking-[-0.03em] sm:text-[3.75rem]">
-                $20 <span className="text-ink/35">/</span> #27,500
+              <p className="inline-block bg-sunshine px-3 py-1.5 font-sans text-[0.75rem] font-semibold uppercase tracking-[0.06em]">
+                {course.savings}
               </p>
-              <p className="mt-5 font-sans text-sm">
-                <span className="mb-3 block">Launch Price: <span className="line-through decoration-rust decoration-2">$45 / ₦61,875</span></span>
-                <span className="text-ink/70">Original Price: </span>
-                <span className="font-medium line-through decoration-rust decoration-2">
-                  $109 / ₦150,000
-                </span>
-              </p>
+              <h2 className="sr-only">Prices</h2>
+              {course.prices.map((price, i) => (
+                <div
+                  key={price.name}
+                  className={cn(
+                    i ? "mt-6 border-t border-ink/15 pt-6" : "mt-7",
+                  )}
+                >
+                  <h3 className={cn(label, i ? "text-ink/60" : "text-rust")}>
+                    {price.name}
+                  </h3>
+                  <p
+                    className={cn(
+                      "mt-3 font-heading leading-none tracking-[-0.03em]",
+                      i
+                        ? "text-[1.75rem] text-ink/70"
+                        : "text-[3rem] sm:text-[3.75rem]",
+                    )}
+                  >
+                    {price.naira}{" "}
+                    <span className="text-ink/35">/</span> {price.usd}
+                  </p>
+                  <p className="mt-3 font-sans text-sm text-ink/70">
+                    {price.applies}
+                  </p>
+                </div>
+              ))}
               <div className="mt-8 border-t border-ink/15 pt-7">
                 <h3 className={cn(label, "text-rust")}>
-                  Waitlist Price Deadline
+                  {course.deadlineTitle}
                 </h3>
                 <p className={cn(prose, "mt-3")}>{course.deadline}</p>
               </div>
@@ -193,7 +226,7 @@ export default function Fiction() {
             </div>
           </div>
           <div className="lg:col-span-5 lg:col-start-8 lg:pt-16">
-            <h3 className={subheading}>Perks of Joining the Waitlist</h3>
+            <h3 className={subheading}>{course.perksTitle}</h3>
             <ul className="mt-8 space-y-4">
               {course.perks.map((perk, i) => (
                 <li
@@ -204,7 +237,7 @@ export default function Fiction() {
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <span className="font-serif text-xl leading-snug">
-                    {perk.replace(/^▪︎ /, "")}
+                    {perk}
                   </span>
                 </li>
               ))}
@@ -228,7 +261,7 @@ export default function Fiction() {
           </div>
           <div className="lg:col-span-7 lg:col-start-6">
             <Eyebrow className="text-rust">Course Instructor</Eyebrow>
-            <h2 className={cn(heading, "mt-6")}>Esther Uzoamaka Okoloeze</h2>
+            <h2 className={cn(heading, "mt-6")}>{course.instructorName}</h2>
             <p className={cn(lead, "mt-7 text-ink/85")}>{course.instructor}</p>
           </div>
         </section>
@@ -253,7 +286,7 @@ export default function Fiction() {
       </section>
       <StickyCta watch={["course-hero", "investment"]}>
         <Container className="flex items-center justify-between gap-3 py-3">
-          <p className="font-sans text-sm">Write Fiction Like Great Movies</p>
+          <p className="font-sans text-sm">{course.title}</p>
           <EnrollButton
             program="fiction-waitlist"
             variant="sunshine"
@@ -264,7 +297,7 @@ export default function Fiction() {
         </Container>
       </StickyCta>
       <EnrollDialog
-        title="Write Fiction Like Great Movies"
+        title={course.title}
         defaultOption="fiction-waitlist"
         options={[waitlist].map(({ id, name, price, period }) => ({
           id,

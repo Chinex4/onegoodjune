@@ -109,16 +109,16 @@ export default function About() {
             <h2 className={cn(heading, "mt-6")}>Adventure Builders</h2>
           </div>
         </div>
-        <div className="mt-6 grid gap-x-6 gap-y-8 sm:grid-cols-2 md:mt-8 lg:grid-cols-4">
+        <div className="mt-6 grid gap-x-6 gap-y-8 sm:grid-cols-2 md:mt-8 lg:grid-cols-3">
           {about.team.map((person, i) => {
-            const photo = site.assets.team[i];
+            const photo = site.assets.team[person.photo];
             return (
               <Reveal key={person.name} delay={(i % 4) * 0.06}>
                 <article>
                   <div
                     className={cn(
                       "relative flex aspect-square w-full max-w-[280px] items-end overflow-hidden p-4",
-                      photo ? "bg-mist" : portraitTints[i],
+                      photo ? "bg-mist" : portraitTints[person.photo],
                     )}
                   >
                     {photo ? (
@@ -128,7 +128,7 @@ export default function About() {
                         fill
                         className={cn(
                           "object-cover",
-                          i === 3 && "scale-[1.16] object-[center_35%]",
+                          person.photo === 3 && "scale-[1.16] object-[center_35%]",
                         )}
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                       />

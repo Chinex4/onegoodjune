@@ -42,7 +42,7 @@ test("all privacy wording is preserved in all 14 sections", () => {
   );
 });
 test("all four supplied team members and course modules are present", () => {
-  assert.equal(about.team.length, 4);
+  assert.equal(about.team.length, 3);
   for (const person of about.team) {
     const original = Object.entries(nameCorrections).find(
       ([, name]) => name === person.name,
@@ -50,7 +50,7 @@ test("all four supplied team members and course modules are present", () => {
     assert(source.includes(original ?? person.name));
     assert(source.includes(person.description));
   }
-  assert.equal(course.modules.length, 17);
+  assert.equal(course.modules.length, 18);
   assert(submissionLines.some((s) => s.includes("500 to 3,000 words")));
 });
 const valid = {
